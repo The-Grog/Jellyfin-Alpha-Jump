@@ -258,9 +258,11 @@ The tests are focused deterministic regressions, not a browser compatibility or 
 Release versions come from four-part Git tags. A tag such as `v0.3.0.0`
 automatically runs validation, builds the DLL with version `0.3.0.0`, creates
 `alpha-jump_0.3.0.0.zip`, calculates its MD5 and SHA-256, and attaches both
-assets to a **draft** GitHub Release. It then opens a `release-manifest/v…`
-pull request containing the real URL/checksum. After that PR passes CI and is
-merged, the publish workflow verifies the manifest entry and publishes the
+assets to a **draft** GitHub Release. It pushes a `release-manifest/v…` branch
+with the URL and checksum and tries to open a pull request. If GitHub blocks
+automated PR creation, follow **Create the manifest PR** in the workflow
+summary and submit the PR. The release stays in draft until the PR passes CI and is
+merged. The publish workflow then verifies the manifest entry and publishes the
 draft release. This keeps `main` protected and attaches every asset before an
 immutable release is published.
 

@@ -187,8 +187,20 @@ jobs:
             git commit -m "chore: update manifest for v${VERSION}"
           fi
           git push origin "HEAD:refs/heads/$branch"
-          if ! gh pr list --head "$branch" --base "${{ github.event.repository.default_branch }}" --state open --json url --jq '.[0].url' | grep -q .; then
-            gh pr create --base "${{ github.event.repository.default_branch }}" --head "$branch" \
+          base="${{ github.event.repository.default_branch }}"
+          pr=$(gh pr list --head "$branch" --base "$base" --state open --json url --jq '.[0].url // empty')
+          if [[ -z "$pr" ]]; then
+            if ! pr=$(gh pr create --base "$base" --head "$branch" \
               --title "chore: update manifest for v${VERSION}" \
-              --body "Adds the checksum and release URL for $TAG. Merging this PR publishes the prepared immutable release."
+              --body "Adds the checksum and release URL for $TAG. Merging this PR publishes the prepared immutable release." 2>&1); then
+              if [[ "$pr" != *"GitHub Actions is not permitted to create or approve pull requests"* ]]; then
+                echo "$pr" >&2
+                exit 1
+              fi
+              url="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/compare/$base...$branch?expand=1"
+              echo "::warning::Draft ready. Open the manifest PR manually at $url"
+              echo "### Action required — [Create the manifest PR for $TAG]($url)" >> "$GITHUB_STEP_SUMMARY"
+              exit 0
+            fi
           fi
+          echo "Manifest PR for $TAG — $pr" >> "$GITHUB_STEP_SUMMARY"

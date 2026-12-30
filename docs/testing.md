@@ -71,9 +71,10 @@ available locally, so its coexistence is still a browser check.
 Closing-backdrop detection intentionally accepts only the pinned source order:
 the backdrop is the immediate sibling before its own `.dialogContainer`.
 Regression coverage includes that order, multiple retained dialogs, and an
-intervening sibling. The ambiguous sibling case remains native instead of being
-paired with another dialog; the private maintainer TODO records that upgrade or
-extension compatibility limit.
+intervening sibling. When another element separates the backdrop and container,
+Alpha Jump cannot identify the closing dialog. If no other guard blocks input,
+shortcuts can resume before the animation ends. The regression test confirms
+that Plain mode handles A and scrolls once in this case.
 
 The Release production build passed and the C# suite passed **31/31**. The
 suite includes XML round-trip preservation of the `prefix` default and explicit
